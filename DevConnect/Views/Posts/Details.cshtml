@@ -1,0 +1,105 @@
+@model PostDetailsViewModel
+@{
+    var post = Model.Post;
+    ViewData["Title"] = post.Title;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var me = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var canModify = signedIn && (post.AuthorId == me || User.IsInRole(Roles.Admin));
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <article class="dc-card">
+            @if (!post.IsPublished)
+            {
+                <div class="alert alert-warning py-1">Draft: only you and admins can see this.</div>
+            }
+            <span class="dc-chip">@post.Category?.Name</span>
+            <h1 class="h2 mt-2">@post.Title</h1>
+            <div class="dc-meta mb-3">
+                By <a asp-controller="Profile" asp-action="Index" asp-route-id="@post.AuthorId">@post.Author?.DisplayName</a>
+                <span class="dot"></span>@post.CreatedAt.ToString("dd MMM yyyy")
+                <span class="dot"></span>@post.ViewCount views
+                @if (post.UpdatedAt.HasValue) { <span class="dot"></span><span>edited</span> }
+            </div>
+
+            @if (!string.IsNullOrEmpty(post.ImagePath))
+            {
+                <img class="dc-cover-lg" src="@post.ImagePath" alt="" />
+            }
+
+            <div class="dc-body">@post.Content</div>
+
+            <div class="mt-3">
+                @foreach (var t in Model.Tags)
+                {
+                    <a class="dc-tag" asp-action="Index" asp-route-tag="@t">#@t</a>
+                }
+            </div>
+
+            <hr />
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="button" class="dc-act @(Model.LikedByMe ? "active" : "")"
+                        data-kind="like" data-auth="@signedIn.ToString().ToLower()"
+                        data-toggle-url="@Url.Action("LikePost", "Interactions", new { id = post.Id })">
+                    Like <span class="count">@Model.LikeCount</span>
+                </button>
+                <button type="button" class="dc-act @(Model.BookmarkedByMe ? "active" : "")"
+                        data-kind="bookmark" data-auth="@signedIn.ToString().ToLower()"
+                        data-toggle-url="@Url.Action("Bookmark", "Interactions", new { id = post.Id })">
+                    <span class="label">@(Model.BookmarkedByMe ? "Saved" : "Save")</span>
+                </button>
+
+                @if (canModify)
+                {
+                    <div class="ms-auto d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@post.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@post.Id" method="post"
+                              onsubmit="return confirm('Delete this post permanently?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </article>
+
+        <h2 class="dc-section-title">Comments (@Model.Comments.Count)</h2>
+
+        @if (signedIn)
+        {
+            <form asp-action="AddComment" method="post" class="dc-card mb-3">
+                <input type="hidden" name="postId" value="@post.Id" />
+                <textarea class="form-control mb-2" name="text" rows="3" maxlength="1000" required
+                          placeholder="Add a comment..."></textarea>
+                <button class="btn btn-accent btn-sm" type="submit">Post comment</button>
+            </form>
+        }
+        else
+        {
+            <div class="dc-card mb-3">
+                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in</a> to join the discussion.
+            </div>
+        }
+
+        @foreach (var c in Model.Comments)
+        {
+            <div class="dc-card mb-2">
+                <div class="d-flex justify-content-between">
+                    <div class="dc-meta">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@c.AuthorId">@c.Author?.DisplayName</a>
+                        <span class="dot"></span>@c.CreatedAt.ToString("dd MMM yyyy HH:mm")
+                    </div>
+                    @if (signedIn && (c.AuthorId == me || User.IsInRole(Roles.Admin)))
+                    {
+                        <form asp-action="DeleteComment" method="post" onsubmit="return confirm('Delete this comment?');">
+                            <input type="hidden" name="commentId" value="@c.Id" />
+                            <input type="hidden" name="postId" value="@post.Id" />
+                            <button class="btn btn-link btn-sm text-danger p-0" type="submit">Delete</button>
+                        </form>
+                    }
+                </div>
+                <div class="dc-body mt-1">@c.Text</div>
+            </div>
+        }
+    </div>
+</div>

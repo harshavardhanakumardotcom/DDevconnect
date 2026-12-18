@@ -1,0 +1,71 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">Admin dashboard</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-accent" asp-action="Users">Manage users</a>
+        <a class="btn btn-outline-accent" asp-action="Categories">Manage categories</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md"><div class="dc-card dc-stat"><div class="num">@Model.UserCount</div>Users</div></div>
+    <div class="col-6 col-md"><div class="dc-card dc-stat"><div class="num">@Model.PostCount</div>Posts</div></div>
+    <div class="col-6 col-md"><div class="dc-card dc-stat"><div class="num">@Model.CommentCount</div>Comments</div></div>
+    <div class="col-6 col-md"><div class="dc-card dc-stat"><div class="num">@Model.QuestionCount</div>Questions</div></div>
+    <div class="col-6 col-md"><div class="dc-card dc-stat"><div class="num">@Model.AnswerCount</div>Answers</div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="dc-section-title mt-0">Recent posts</h2>
+        <div class="dc-card">
+            <table class="table table-sm align-middle mb-0">
+                <tbody>
+                @foreach (var p in Model.RecentPosts)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Posts" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>
+                            <div class="dc-meta">@p.Author?.DisplayName &middot; @p.CreatedAt.ToString("dd MMM")</div>
+                        </td>
+                        <td class="text-end">
+                            <form asp-controller="Posts" asp-action="Delete" asp-route-id="@p.Id" asp-route-returnUrl="/Admin" method="post"
+                                  onsubmit="return confirm('Delete this post?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="dc-section-title mt-0">Recent questions</h2>
+        <div class="dc-card">
+            <table class="table table-sm align-middle mb-0">
+                <tbody>
+                @foreach (var q in Model.RecentQuestions)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Forum" asp-action="Details" asp-route-id="@q.Id">@q.Title</a>
+                            <div class="dc-meta">@q.Author?.DisplayName &middot; @q.CreatedAt.ToString("dd MMM")</div>
+                        </td>
+                        <td class="text-end">
+                            <form asp-controller="Forum" asp-action="Delete" asp-route-id="@q.Id" method="post"
+                                  onsubmit="return confirm('Delete this question?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

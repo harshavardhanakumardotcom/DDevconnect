@@ -1,0 +1,66 @@
+@model ForumIndexViewModel
+@{
+    ViewData["Title"] = "Forum";
+    var query = new Dictionary<string, string?>
+    {
+        ["search"] = Model.Search,
+        ["categoryId"] = Model.CategoryId?.ToString(),
+        ["filter"] = Model.Filter
+    };
+    var pager = new PagerViewModel
+    {
+        Page = Model.Questions.Page,
+        TotalPages = Model.Questions.TotalPages,
+        Action = "Index",
+        Controller = "Forum",
+        Query = query
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Forum</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-accent" asp-action="Ask">Ask a question</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-accent" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Forum/Ask">Log in to ask</a>
+    }
+</div>
+
+<form method="get" class="dc-card mb-3">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Search questions..." />
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="filter">
+                <option value="all" selected="@(Model.Filter == "all")">All</option>
+                <option value="unanswered" selected="@(Model.Filter == "unanswered")">Unanswered</option>
+                <option value="resolved" selected="@(Model.Filter == "resolved")">Resolved</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-accent" type="submit">Filter</button></div>
+    </div>
+</form>
+
+@if (!Model.Questions.Items.Any())
+{
+    <div class="dc-card text-center text-body-secondary">No questions found.</div>
+}
+@foreach (var q in Model.Questions.Items)
+{
+    <partial name="_QuestionRow" model="q" />
+}
+
+<partial name="_Pager" model="pager" />

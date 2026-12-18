@@ -1,0 +1,18 @@
+@model PostListItem
+<a class="dc-card-link" asp-controller="Posts" asp-action="Details" asp-route-id="@Model.Id">
+    <div class="dc-card">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img class="dc-cover" src="@Model.ImagePath" alt="" />
+        }
+        <span class="dc-chip">@Model.CategoryName</span>
+        <h3 class="mt-2">@Model.Title</h3>
+        <p class="mb-2 text-body-secondary">@Model.Summary</p>
+        <div class="dc-meta">
+            @Model.AuthorName
+            <span class="dot"></span>@Model.CreatedAt.ToString("dd MMM yyyy")
+            <span class="dot"></span>@Model.LikeCount likes
+            <span class="dot"></span>@Model.CommentCount comments
+        </div>
+    </div>
+</a>

@@ -1,0 +1,40 @@
+@model List<(Category Category, int PostCount, int QuestionCount)>
+@{
+    ViewData["Title"] = "Manage categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categories</h1>
+    <a asp-action="Index">&larr; Dashboard</a>
+</div>
+
+<form asp-action="AddCategory" method="post" class="dc-card mb-3">
+    <div class="row g-2">
+        <div class="col-md-4"><input class="form-control" name="name" placeholder="Name" maxlength="50" required /></div>
+        <div class="col-md-6"><input class="form-control" name="description" placeholder="Description (optional)" maxlength="200" /></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-accent" type="submit">Add</button></div>
+    </div>
+</form>
+
+<div class="dc-card table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Name</th><th>Description</th><th>Posts</th><th>Questions</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Category.Name</td>
+                <td class="text-body-secondary">@row.Category.Description</td>
+                <td>@row.PostCount</td>
+                <td>@row.QuestionCount</td>
+                <td class="text-end">
+                    <form asp-action="DeleteCategory" asp-route-id="@row.Category.Id" method="post"
+                          onsubmit="return confirm('Delete this category?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

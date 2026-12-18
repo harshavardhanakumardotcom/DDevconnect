@@ -1,0 +1,18 @@
+@model List<PostListItem>
+@{
+    ViewData["Title"] = "Bookmarks";
+}
+
+<h1 class="h3 mb-3">Saved posts</h1>
+@if (!Model.Any())
+{
+    <div class="dc-card text-center text-body-secondary">
+        You have not bookmarked anything yet. Open a post and press <strong>Save</strong>.
+    </div>
+}
+<div class="row g-3">
+    @foreach (var p in Model)
+    {
+        <div class="col-md-6 col-lg-4"><partial name="_PostCard" model="p" /></div>
+    }
+</div>

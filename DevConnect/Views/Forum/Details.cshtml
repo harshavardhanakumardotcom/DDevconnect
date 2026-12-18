@@ -1,0 +1,101 @@
+@model QuestionDetailsViewModel
+@{
+    var q = Model.Question;
+    ViewData["Title"] = q.Title;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var me = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var isAsker = signedIn && q.AuthorId == me;
+    var isAdmin = User.IsInRole(Roles.Admin);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="dc-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <h1 class="h3">@q.Title</h1>
+                @if (q.IsResolved) { <span class="dc-badge-ok">Resolved</span> } else { <span class="dc-badge-open">Open</span> }
+            </div>
+            <div class="dc-meta mb-3">
+                <span class="dc-chip">@q.Category?.Name</span>
+                <span class="dot"></span>Asked by <a asp-controller="Profile" asp-action="Index" asp-route-id="@q.AuthorId">@q.Author?.DisplayName</a>
+                <span class="dot"></span>@q.CreatedAt.ToString("dd MMM yyyy")
+                <span class="dot"></span>@q.ViewCount views
+            </div>
+
+            <div class="dc-body">@q.Body</div>
+
+            <hr />
+            <div class="d-flex gap-2 align-items-center">
+                <button type="button" class="dc-act @(Model.LikedByMe ? "active" : "")"
+                        data-kind="like" data-auth="@signedIn.ToString().ToLower()"
+                        data-toggle-url="@Url.Action("LikeQuestion", "Interactions", new { id = q.Id })">
+                    Like <span class="count">@Model.LikeCount</span>
+                </button>
+                @if (isAsker || isAdmin)
+                {
+                    <form class="ms-auto" asp-action="Delete" asp-route-id="@q.Id" method="post"
+                          onsubmit="return confirm('Delete this question and all its answers?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <h2 class="dc-section-title">@Model.Answers.Count @(Model.Answers.Count == 1 ? "Answer" : "Answers")</h2>
+
+        @foreach (var a in Model.Answers)
+        {
+            <div class="dc-card dc-answer mb-2 @(a.IsAccepted ? "accepted" : "")">
+                <div class="d-flex justify-content-between">
+                    <div class="dc-meta">
+                        <a asp-controller="Profile" asp-action="Index" asp-route-id="@a.AuthorId">@a.Author?.DisplayName</a>
+                        <span class="dot"></span>@a.CreatedAt.ToString("dd MMM yyyy HH:mm")
+                        @if (a.IsAccepted) { <span class="dc-badge-ok ms-2">Accepted answer</span> }
+                    </div>
+                    <div class="d-flex gap-2">
+                        @if (isAsker)
+                        {
+                            <form asp-action="Accept" method="post">
+                                <input type="hidden" name="answerId" value="@a.Id" />
+                                <input type="hidden" name="questionId" value="@q.Id" />
+                                <button class="btn btn-sm @(a.IsAccepted ? "btn-outline-secondary" : "btn-outline-success")" type="submit">
+                                    @(a.IsAccepted ? "Unaccept" : "Accept")
+                                </button>
+                            </form>
+                        }
+                        @if (signedIn && (a.AuthorId == me || isAdmin))
+                        {
+                            <form asp-action="DeleteAnswer" method="post" onsubmit="return confirm('Delete this answer?');">
+                                <input type="hidden" name="answerId" value="@a.Id" />
+                                <input type="hidden" name="questionId" value="@q.Id" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                <div class="dc-body mt-2">@a.Body</div>
+            </div>
+        }
+        @if (!Model.Answers.Any())
+        {
+            <div class="dc-card text-body-secondary">No answers yet. Can you help?</div>
+        }
+
+        <h2 class="dc-section-title">Your answer</h2>
+        @if (signedIn)
+        {
+            <form asp-action="Answer" method="post" class="dc-card">
+                <input type="hidden" name="questionId" value="@q.Id" />
+                <textarea class="form-control mb-2" name="body" rows="6" minlength="10" maxlength="4000" required
+                          placeholder="Explain your answer clearly..."></textarea>
+                <button class="btn btn-accent" type="submit">Post answer</button>
+            </form>
+        }
+        else
+        {
+            <div class="dc-card">
+                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in</a> to answer this question.
+            </div>
+        }
+    </div>
+</div>

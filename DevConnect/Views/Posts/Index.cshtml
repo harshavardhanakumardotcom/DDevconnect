@@ -1,0 +1,61 @@
+@model PostIndexViewModel
+@{
+    ViewData["Title"] = "Blog";
+    var query = new Dictionary<string, string?>
+    {
+        ["search"] = Model.Search,
+        ["categoryId"] = Model.CategoryId?.ToString(),
+        ["tag"] = Model.Tag
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Blog</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-accent" asp-action="Create">Write a post</a>
+    }
+</div>
+
+<form method="get" class="dc-card mb-3">
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Search title, summary or content..." />
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-accent" type="submit">Filter</button>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Tag))
+    {
+        <div class="mt-2">
+            Tag: <span class="dc-tag">#@Model.Tag</span>
+            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId">clear</a>
+        </div>
+    }
+</form>
+
+@if (!Model.Posts.Items.Any())
+{
+    <div class="dc-card text-center text-body-secondary">No posts match your search.</div>
+}
+<div class="row g-3">
+    @foreach (var post in Model.Posts.Items)
+    {
+        <div class="col-md-6 col-lg-4"><partial name="_PostCard" model="post" /></div>
+    }
+</div>
+
+@{
+    var pager = new PagerViewModel { Page = Model.Posts.Page, TotalPages = Model.Posts.TotalPages, Action = "Index", Controller = "Posts", Query = query };
+}
+<partial name="_Pager" model="pager" />

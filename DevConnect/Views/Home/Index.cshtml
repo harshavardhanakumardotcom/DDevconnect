@@ -1,0 +1,74 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="dc-hero">
+    <h1>Share ideas. Discuss technology.<br />Connect with developers.</h1>
+    <p class="mt-3">Write articles, ask programming questions, and learn from other students and engineers.</p>
+    <div class="mt-3">
+        <a class="btn btn-accent me-2" asp-controller="Posts" asp-action="Index">Read the blog</a>
+        <a class="btn btn-outline-light" asp-controller="Forum" asp-action="Index">Browse the forum</a>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="dc-section-title mt-0">Latest posts</h2>
+        @if (!Model.Latest.Any())
+        {
+            <div class="dc-card text-center text-body-secondary">No posts yet. Be the first to write one!</div>
+        }
+        <div class="row g-3">
+            @foreach (var post in Model.Latest)
+            {
+                <div class="col-md-6"><partial name="_PostCard" model="post" /></div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <h2 class="dc-section-title mt-0">Trending posts</h2>
+        <div class="dc-card">
+            @foreach (var p in Model.TrendingPosts)
+            {
+                <div class="mb-2">
+                    <a asp-controller="Posts" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>
+                    <div class="dc-meta">@p.LikeCount likes<span class="dot"></span>@p.ViewCount views</div>
+                </div>
+            }
+            @if (!Model.TrendingPosts.Any()) { <span class="dc-meta">Nothing trending yet.</span> }
+        </div>
+
+        <h2 class="dc-section-title">Hot questions</h2>
+        <div class="dc-card">
+            @foreach (var q in Model.TrendingQuestions)
+            {
+                <div class="mb-2">
+                    <a asp-controller="Forum" asp-action="Details" asp-route-id="@q.Id">@q.Title</a>
+                    <div class="dc-meta">@q.AnswerCount answers<span class="dot"></span>@(q.IsResolved ? "resolved" : "open")</div>
+                </div>
+            }
+            @if (!Model.TrendingQuestions.Any()) { <span class="dc-meta">No questions yet.</span> }
+        </div>
+
+        <h2 class="dc-section-title">Categories</h2>
+        <div>
+            @foreach (var c in Model.Categories)
+            {
+                <a class="dc-tag" asp-controller="Posts" asp-action="Index" asp-route-categoryId="@c.Id">@c.Name</a>
+            }
+        </div>
+
+        @if (Model.PopularTags.Any())
+        {
+            <h2 class="dc-section-title">Popular tags</h2>
+            <div>
+                @foreach (var t in Model.PopularTags)
+                {
+                    <a class="dc-tag" asp-controller="Posts" asp-action="Index" asp-route-tag="@t">#@t</a>
+                }
+            </div>
+        }
+    </div>
+</div>

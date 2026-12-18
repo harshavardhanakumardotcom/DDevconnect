@@ -1,0 +1,49 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.User.DisplayName;
+}
+
+<div class="dc-card mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h1 class="h3 mb-1">@Model.User.DisplayName</h1>
+            <div class="dc-meta">Member since @Model.User.CreatedAt.ToString("MMM yyyy")</div>
+            @if (!string.IsNullOrWhiteSpace(Model.User.Bio))
+            {
+                <p class="mt-2 mb-0">@Model.User.Bio</p>
+            }
+        </div>
+        @if (Model.IsMe)
+        {
+            <a class="btn btn-outline-accent" asp-action="Edit">Edit profile</a>
+        }
+    </div>
+    <hr />
+    <div class="row text-center">
+        <div class="col"><div class="fs-4 fw-bold">@Model.Posts.Count</div><div class="dc-meta">Posts</div></div>
+        <div class="col"><div class="fs-4 fw-bold">@Model.Questions.Count</div><div class="dc-meta">Questions</div></div>
+        <div class="col"><div class="fs-4 fw-bold">@Model.AnswerCount</div><div class="dc-meta">Answers</div></div>
+    </div>
+</div>
+
+<h2 class="dc-section-title mt-0">Posts</h2>
+<div class="row g-3 mb-4">
+    @foreach (var p in Model.Posts)
+    {
+        <div class="col-md-6 col-lg-4"><partial name="_PostCard" model="p" /></div>
+    }
+    @if (!Model.Posts.Any())
+    {
+        <div class="col-12"><div class="dc-card text-body-secondary">No posts yet.</div></div>
+    }
+</div>
+
+<h2 class="dc-section-title">Questions</h2>
+@foreach (var q in Model.Questions)
+{
+    <partial name="_QuestionRow" model="q" />
+}
+@if (!Model.Questions.Any())
+{
+    <div class="dc-card text-body-secondary">No questions yet.</div>
+}

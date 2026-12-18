@@ -1,0 +1,20 @@
+@model PagerViewModel
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center mt-3">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                var route = new RouteValueDictionary();
+                foreach (var kv in Model.Query)
+                {
+                    if (!string.IsNullOrEmpty(kv.Value)) { route[kv.Key] = kv.Value; }
+                }
+                route["page"] = i;
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@Url.Action(Model.Action, Model.Controller, route)">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

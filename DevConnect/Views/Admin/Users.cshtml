@@ -1,0 +1,45 @@
+@model List<AdminUserRow>
+@{
+    ViewData["Title"] = "Manage users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Users</h1>
+    <a asp-action="Index">&larr; Dashboard</a>
+</div>
+
+<div class="dc-card table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.DisplayName</td>
+                <td>@u.Email</td>
+                <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                <td>
+                    @if (u.IsAdmin) { <span class="dc-chip">Admin</span> }
+                    @if (u.IsLocked) { <span class="badge text-bg-danger">Blocked</span> }
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                        <form asp-action="SetAdmin" method="post">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <input type="hidden" name="makeAdmin" value="@((!u.IsAdmin).ToString().ToLower())" />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">@(u.IsAdmin ? "Remove admin" : "Make admin")</button>
+                        </form>
+                        <form asp-action="SetLocked" method="post">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <input type="hidden" name="locked" value="@((!u.IsLocked).ToString().ToLower())" />
+                            <button class="btn btn-sm @(u.IsLocked ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(u.IsLocked ? "Unblock" : "Block")</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
